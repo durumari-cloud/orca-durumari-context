@@ -1,0 +1,45 @@
+{
+  "manifestVersion": 2,
+  "execution": "trusted-worker",
+  "id": "durumari-context",
+  "name": "Durumari Context",
+  "version": "0.2.0",
+  "description": "Browse and search your Durumari Context from the sidebar: clouds, spaces and documents. Sign in with your Durumari account in the browser.",
+  "author": { "name": "durumari-cloud" },
+  "license": "MIT",
+  "repository": "https://github.com/durumari-cloud/orca-durumari-context",
+  "homepage": "https://app.durumari.cloud",
+  "engines": {
+    "orca": ">=1.4.247"
+  },
+  "pluginApi": 1,
+  "main": "worker/main.mjs",
+  "contributes": {
+    "panels": [
+      {
+        "id": "context",
+        "title": "Durumari Context",
+        "icon": "book",
+        "entry": "src/panel.tsx",
+        "ui": "components"
+      }
+    ],
+    "settings": [
+      {
+        "key": "apiBaseUrl",
+        "title": "Durumari server",
+        "description": "Origin of the Durumari server you sign in to from the panel (https; plain http only on this machine). Signed in through the Durumari app, the panel uses that account's own server instead.",
+        "type": "string",
+        "default": "https://app.durumari.cloud"
+      },
+      {
+        "key": "devTokenFallback",
+        "title": "Developer: pasted access token",
+        "description": "Development only. Lets the panel use a pasted access token against the server above when the app does not pass the Durumari sign-in (stock Orca, dev-loaded plugin).",
+        "type": "boolean",
+        "default": false
+      }
+    ]
+  },
+  "capabilities": [{ "kind": "settings:own" }, { "kind": "secrets:own" }]
+}
