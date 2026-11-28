@@ -1,0 +1,70 @@
+name: plugin-ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: plugin-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  plugin-ci:
+    name: plugin-ci
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: Validate orca-plugin.json and referenced files
+        run: |
+          node - <<'EOF'
+          const fs = require('node:fs');
+          const manifest = JSON.parse(fs.readFileSync('orca-plugin.json', 'utf8'));
+          for (const key of ['manifestVersion', 'id', 'name', 'version', 'main', 'contributes']) {
+            if (!(key in manifest)) throw new Error(`Missing manifest field: ${key}`);
+          }
+          if (!fs.existsSync(manifest.main)) throw new Error(`Missing main: ${manifest.main}`);
+          for (const panel of manifest.contributes?.panels || []) {
+            if (!panel.entry || !fs.existsSync(panel.entry)) {
+              throw new Error(`Missing panel entry: ${panel.entry}`);
+            }
+          }
+          console.log('manifest ok:', manifest.id, manifest.version);
+          EOF
+      - name: Syntax-check worker scripts
+        run: |
+          for f in worker/*.mjs; do
+            node --check "$f"
+          done
+
+  commit-emails:
+    name: commit emails
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Only noreply, bot or opensource@durumari.cloud addresses
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          range="$HEAD"
+          if git cat-file -e "$BASE^{commit}" 2>/dev/null; then range="$BASE..$HEAD"; fi
+          bad=$(git log --format='%h %ae %ce' "$range" | awk '{ for (i = 2; i <= 3; i++) if ($i !~ /@users\.noreply\.github\.com$/ && $i != "noreply@github.com" && $i != "opensource@durumari.cloud") { print $1; break } }')
+          if [ -n "$bad" ]; then
+            echo "::error::Commit as opensource@durumari.cloud or a GitHub noreply address. Commits: $(echo $bad | tr '\n' ' ')"
+            exit 1
+          fi
