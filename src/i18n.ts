@@ -33,6 +33,8 @@ const en = {
   partial: 'Only the start of this document is shown.',
   revision: 'Revision',
   errorTitle: 'Could not reach Durumari',
+  errorTitleGeneric: 'Something went wrong',
+  noClouds: 'You are not in any cloud yet.',
   errors: {
     signed_out: 'Your sign-in has expired. Sign in again.',
     network: 'The Durumari server did not answer. Check your connection.',
@@ -89,6 +91,8 @@ const ko: Strings = {
   partial: '문서의 앞부분만 보여 줍니다.',
   revision: '버전',
   errorTitle: '두루마리에 연결하지 못했습니다',
+  errorTitleGeneric: '문제가 생겼습니다',
+  noClouds: '아직 참여한 구름이 없습니다.',
   errors: {
     signed_out: '로그인이 만료되었습니다. 다시 로그인하세요.',
     network: '두루마리 서버가 응답하지 않습니다. 연결을 확인하세요.',
