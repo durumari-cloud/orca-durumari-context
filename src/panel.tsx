@@ -109,6 +109,7 @@ async function chooseSpace(space: string): Promise<void> {
 }
 
 async function chooseCloud(cloud: string): Promise<void> {
+  set(problem, null)
   set(cloudId, cloud)
   set(spaces, [])
   set(hits, null)
@@ -338,6 +339,9 @@ function Browser() {
           ))}
         </List>
       )}
+      {read(clouds).length === 0 && !read(busy) ? (
+        <EmptyState title={t.noClouds} icon="file" />
+      ) : null}
       <Select
         label={t.cloud}
         placeholder={t.choose}
@@ -392,7 +396,7 @@ export default function Panel() {
         </Row>
       </Row>
       {issue && issue.error !== 'signed_out' ? (
-        <Callout tone="danger" title={t.errorTitle}>
+        <Callout tone="danger" title={issue.error === 'network' ? t.errorTitle : t.errorTitleGeneric}>
           <Text>{errorText(t, issue.error, issue.message)}</Text>
         </Callout>
       ) : null}
