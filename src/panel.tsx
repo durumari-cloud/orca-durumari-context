@@ -38,6 +38,8 @@ import type {
 const status = atom<Status | null>(null)
 const problem = atom<Failure | null>(null)
 const busy = atom(false)
+/** True once the cloud list has been read for this sign-in, so an empty list means "no clouds", not "not loaded yet". */
+const cloudsLoaded = atom(false)
 const clouds = atom<CloudRow[]>([])
 const spaces = atom<SpaceRow[]>([])
 const documents = atom<ContextRow[]>([])
@@ -139,6 +141,7 @@ async function reload(): Promise<void> {
     return
   }
   set(clouds, result.clouds)
+  set(cloudsLoaded, true)
   const kept = result.clouds.find((c) => c.id === read(cloudId)) ?? result.clouds[0]
   await chooseCloud(kept?.id ?? '')
 }
@@ -211,6 +214,7 @@ async function saveToken(): Promise<void> {
 async function signOut(): Promise<void> {
   await plugin.request('context.signOut', {})
   set(clouds, [])
+  set(cloudsLoaded, false)
   set(spaces, [])
   set(documents, [])
   set(hits, null)
@@ -339,7 +343,7 @@ function Browser() {
           ))}
         </List>
       )}
-      {read(clouds).length === 0 && !read(busy) ? (
+      {read(cloudsLoaded) && read(clouds).length === 0 && !read(busy) && !read(problem) ? (
         <EmptyState title={t.noClouds} icon="file" />
       ) : null}
       <Select
